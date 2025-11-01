@@ -1,0 +1,486 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard - StockPilot{% endblock %}
+
+{% block page_title %}Dashboard{% endblock %}
+{% block page_subtitle %}Welcome back, Admin!{% endblock %}
+
+{% block extra_css %}
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined" rel="stylesheet">
+<style>
+    .stats-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+        gap: 1.5rem;
+        margin-bottom: 2rem;
+    }
+
+    .stat-card {
+        background-color: white;
+        border: 1px solid #e5e7eb;
+        border-radius: 0.75rem;
+        padding: 1.5rem;
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+        transition: all 0.2s ease-in-out;
+    }
+
+    .stat-card:hover {
+        box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+    }
+
+    .stat-icon {
+        padding: 0.75rem;
+        border-radius: 0.5rem;
+        background-color: rgba(220, 38, 38, 0.1);
+    }
+
+    .stat-icon .material-symbols-outlined {
+        font-size: 1.875rem;
+        color: #dc2626;
+    }
+
+    .stat-icon.alert {
+        background-color: rgba(239, 68, 68, 0.1);
+    }
+
+    .stat-icon.alert .material-symbols-outlined {
+        color: #ef4444;
+    }
+
+    .stat-content .stat-label {
+        font-size: 0.875rem;
+        color: #6b7280;
+        margin: 0 0 0.25rem 0;
+    }
+
+    .stat-content .stat-value {
+        font-size: 1.5rem;
+        font-weight: 700;
+        color: #111827;
+        margin: 0;
+    }
+
+    .chart-container {
+        background-color: white;
+        border: 1px solid #e5e7eb;
+        border-radius: 0.75rem;
+        padding: 1.5rem;
+        margin-bottom: 2rem;
+    }
+
+    .chart-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        margin-bottom: 1rem;
+    }
+
+    .chart-title {
+        font-size: 1.125rem;
+        font-weight: 600;
+        color: #111827;
+        margin: 0 0 0.25rem 0;
+    }
+
+    .chart-subtitle {
+        font-size: 0.875rem;
+        color: #6b7280;
+        margin: 0;
+    }
+
+    .chart-legend {
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+    }
+
+    .legend-item {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+
+    .legend-color {
+        width: 0.75rem;
+        height: 0.75rem;
+        border-radius: 50%;
+    }
+
+    .legend-color.primary {
+        background-color: #dc2626;
+    }
+
+    .legend-color.gray {
+        background-color: #d1d5db;
+    }
+
+    .legend-label {
+        font-size: 0.875rem;
+        color: #6b7280;
+    }
+
+    .chart-wrapper {
+        height: 20rem;
+        margin: 1rem 0;
+        position: relative;
+    }
+
+    .chart-axis {
+        display: flex;
+        justify-content: space-around;
+        font-size: 0.875rem;
+        color: #6b7280;
+        margin-top: 0.5rem;
+    }
+
+    .loading-spinner {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        padding: 2rem;
+    }
+
+    .error-message {
+        background-color: #fef2f2;
+        border: 1px solid #fecaca;
+        color: #dc2626;
+        padding: 1rem;
+        border-radius: 0.5rem;
+        margin-bottom: 1rem;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<!-- Stats Grid -->
+<div class="stats-grid">
+    <div class="stat-card">
+        <div class="stat-icon">
+            <span class="material-symbols-outlined">group</span>
+        </div>
+        <div class="stat-content">
+            <p class="stat-label">Total Dealers</p>
+            <p class="stat-value" id="total-dealers">--</p>
+        </div>
+    </div>
+    
+    <div class="stat-card">
+        <div class="stat-icon">
+            <span class="material-symbols-outlined">inventory</span>
+        </div>
+        <div class="stat-content">
+            <p class="stat-label">Total Raw Materials</p>
+            <p class="stat-value" id="total-materials">--</p>
+        </div>
+    </div>
+    
+    <div class="stat-card">
+        <div class="stat-icon">
+            <span class="material-symbols-outlined">pending_actions</span>
+        </div>
+        <div class="stat-content">
+            <p class="stat-label">Pending POs</p>
+            <p class="stat-value" id="pending-orders">--</p>
+        </div>
+    </div>
+    
+    <div class="stat-card">
+        <div class="stat-icon alert">
+            <span class="material-symbols-outlined">warning</span>
+        </div>
+        <div class="stat-content">
+            <p class="stat-label">Low Stock Alerts</p>
+            <p class="stat-value" id="low-stock-alerts">--</p>
+        </div>
+    </div>
+</div>
+
+<!-- Chart Section -->
+<div class="chart-container">
+    <div class="chart-header">
+        <div>
+            <h3 class="chart-title">Inward vs. Outward Stock</h3>
+            <p class="chart-subtitle">Current Month Trend</p>
+        </div>
+        <div class="chart-legend">
+            <div class="legend-item">
+                <span class="legend-color primary"></span>
+                <span class="legend-label">Inward</span>
+            </div>
+            <div class="legend-item">
+                <span class="legend-color gray"></span>
+                <span class="legend-label">Outward</span>
+            </div>
+        </div>
+    </div>
+    
+    <div class="chart-wrapper">
+        <canvas id="stockTrendChart"></canvas>
+    </div>
+    
+    <div class="chart-axis" id="chart-labels">
+        <span>Week 1</span>
+        <span>Week 2</span>
+        <span>Week 3</span>
+        <span>Week 4</span>
+    </div>
+</div>
+
+<!-- Loading and Error States -->
+<div id="loading-spinner" class="loading-spinner" style="display: none;">
+    <div class="spinner-border text-primary" role="status">
+        <span class="visually-hidden">Loading...</span>
+    </div>
+</div>
+
+<div id="error-message" class="error-message" style="display: none;"></div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+// Dashboard real-time functionality
+class Dashboard {
+    constructor() {
+        this.stats = {
+            totalDealers: 0,
+            totalMaterials: 0,
+            pendingOrders: 0,
+            lowStockAlerts: 0
+        };
+        this.chart = null;
+        this.init();
+    }
+
+    init() {
+        console.log('Initializing dashboard...');
+        this.showLoading();
+        this.loadStats();
+        this.loadChart();
+        
+        // Refresh data every 2 minutes
+        setInterval(() => {
+            this.loadStats();
+            this.loadChart();
+        }, 120000);
+    }
+
+    async loadStats() {
+        try {
+            console.log('Loading stats from API...');
+            const response = await fetch('/api/dashboard/stats');
+            
+            if (!response.ok) {
+                throw new Error(`HTTP error! status: ${response.status}`);
+            }
+            
+            const data = await response.json();
+            console.log('Stats data received:', data);
+            
+            this.stats = data;
+            this.updateStatsDisplay();
+            this.hideError();
+            
+        } catch (error) {
+            console.error('Error loading stats:', error);
+            this.showError('Failed to load dashboard statistics: ' + error.message);
+            // Set default values
+            this.stats = {
+                total_dealers: 0,
+                total_materials: 0,
+                pending_orders: 0,
+                low_stock_alerts: 0
+            };
+            this.updateStatsDisplay();
+        } finally {
+            this.hideLoading();
+        }
+    }
+
+    updateStatsDisplay() {
+        document.getElementById('total-dealers').textContent = this.stats.total_dealers;
+        document.getElementById('total-materials').textContent = this.stats.total_materials;
+        document.getElementById('pending-orders').textContent = this.stats.pending_orders;
+        document.getElementById('low-stock-alerts').textContent = this.stats.low_stock_alerts;
+    }
+
+    async loadChart() {
+        try {
+            console.log('Loading chart data from API...');
+            const response = await fetch('/api/dashboard/stock-trend');
+            
+            if (!response.ok) {
+                throw new Error(`HTTP error! status: ${response.status}`);
+            }
+            
+            const data = await response.json();
+            console.log('Chart data received:', data);
+            
+            this.renderChart(data);
+            this.updateChartLabels(data.weeks);
+            this.hideError();
+            
+        } catch (error) {
+            console.error('Error loading chart data:', error);
+            // Use sample data if API fails
+            const sampleData = {
+                weeks: ["Week 1", "Week 2", "Week 3", "Week 4"],
+                inward: [100, 150, 120, 180],
+                outward: [80, 120, 90, 140]
+            };
+            this.renderChart(sampleData);
+            this.updateChartLabels(sampleData.weeks);
+        }
+    }
+
+    renderChart(data) {
+        const ctx = document.getElementById('stockTrendChart');
+        if (!ctx) {
+            console.error('Chart canvas not found');
+            return;
+        }
+        
+        const chartCtx = ctx.getContext('2d');
+        
+        // Destroy existing chart if it exists
+        if (this.chart) {
+            this.chart.destroy();
+        }
+
+        this.chart = new Chart(chartCtx, {
+            type: 'line',
+            data: {
+                labels: data.weeks,
+                datasets: [
+                    {
+                        label: 'Inward Stock',
+                        data: data.inward,
+                        borderColor: '#dc2626',
+                        backgroundColor: 'rgba(220, 38, 38, 0.1)',
+                        borderWidth: 3,
+                        fill: true,
+                        tension: 0.4
+                    },
+                    {
+                        label: 'Outward Stock',
+                        data: data.outward,
+                        borderColor: '#9ca3af',
+                        borderDash: [5, 5],
+                        borderWidth: 2,
+                        backgroundColor: 'transparent',
+                        tension: 0.4
+                    }
+                ]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        display: false
+                    },
+                    tooltip: {
+                        mode: 'index',
+                        intersect: false
+                    }
+                },
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        grid: {
+                            color: 'rgba(0, 0, 0, 0.1)'
+                        }
+                    },
+                    x: {
+                        grid: {
+                            display: false
+                        }
+                    }
+                },
+                interaction: {
+                    mode: 'nearest',
+                    axis: 'x',
+                    intersect: false
+                }
+            }
+        });
+    }
+
+    updateChartLabels(weeks) {
+        const labelsContainer = document.getElementById('chart-labels');
+        if (labelsContainer) {
+            labelsContainer.innerHTML = '';
+            weeks.forEach(week => {
+                const span = document.createElement('span');
+                span.textContent = week;
+                labelsContainer.appendChild(span);
+            });
+        }
+    }
+
+    showError(message) {
+        const errorDiv = document.getElementById('error-message');
+        if (errorDiv) {
+            errorDiv.textContent = message;
+            errorDiv.style.display = 'block';
+        }
+        
+        // Also show toast notification
+        this.showToast(message, 'error');
+    }
+
+    hideError() {
+        const errorDiv = document.getElementById('error-message');
+        if (errorDiv) {
+            errorDiv.style.display = 'none';
+        }
+    }
+
+    showLoading() {
+        const loadingDiv = document.getElementById('loading-spinner');
+        if (loadingDiv) {
+            loadingDiv.style.display = 'flex';
+        }
+    }
+
+    hideLoading() {
+        const loadingDiv = document.getElementById('loading-spinner');
+        if (loadingDiv) {
+            loadingDiv.style.display = 'none';
+        }
+    }
+
+    showToast(message, type = 'info') {
+        // Create a simple toast notification
+        const toast = document.createElement('div');
+        toast.style.cssText = `
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            padding: 12px 16px;
+            border-radius: 8px;
+            background-color: ${type === 'error' ? '#fef2f2' : '#eff6ff'};
+            border: 1px solid ${type === 'error' ? '#fecaca' : '#dbeafe'};
+            color: ${type === 'error' ? '#dc2626' : '#1d4ed8'};
+            z-index: 1000;
+            max-width: 300px;
+        `;
+        toast.textContent = message;
+        document.body.appendChild(toast);
+        
+        setTimeout(() => {
+            document.body.removeChild(toast);
+        }, 5000);
+    }
+}
+
+// Initialize dashboard when page loads
+document.addEventListener('DOMContentLoaded', function() {
+    console.log('DOM loaded, initializing dashboard...');
+    new Dashboard();
+});
+</script>
+{% endblock %}

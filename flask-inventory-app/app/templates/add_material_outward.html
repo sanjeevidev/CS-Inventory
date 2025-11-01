@@ -1,0 +1,162 @@
+{% extends "base.html" %}
+
+{% block title %}Add Material Outward{% endblock %}
+
+{% block content %}
+<h2 class="mb-4">Add Material Outward</h2>
+
+{% if error %}
+<div class="alert alert-danger">{{ error }}</div>
+{% endif %}
+
+<form method="post" action="/material_outward/add">
+    <div class="row">
+        <div class="col-md-6">
+            <div class="mb-3">
+                <label for="material_search" class="form-label">Search Material</label>
+                <input type="text" class="form-control" id="material_search" placeholder="Type to search materials..." autocomplete="off">
+                <div id="material_search_results" class="list-group mt-1" style="display: none; position: absolute; z-index: 1000; width: 100%; max-height: 200px; overflow-y: auto;"></div>
+                <input type="hidden" id="material_id" name="material_id" required>
+            </div>
+            
+            <div class="mb-3">
+                <label for="material_name" class="form-label">Material</label>
+                <input type="text" class="form-control" id="material_name" name="material_name" readonly>
+            </div>
+            
+            <div class="mb-3">
+                <label for="specification" class="form-label">Specification</label>
+                <input type="text" class="form-control" id="specification" name="specification" readonly>
+            </div>
+            
+            <div class="mb-3">
+                <label for="current_stock" class="form-label">Current Stock</label>
+                <input type="text" class="form-control" id="current_stock" name="current_stock" readonly>
+            </div>
+            
+            <div class="mb-3">
+                <label for="quantity" class="form-label">Quantity</label>
+                <input type="number" class="form-control" id="quantity" name="quantity" min="1" required>
+            </div>
+            
+            <div class="mb-3">
+                <label for="unit" class="form-label">Unit</label>
+                <input type="text" class="form-control" id="unit" name="unit" readonly>
+            </div>
+        </div>
+        
+        <div class="col-md-6">
+            <div class="mb-3">
+                <label for="receiver_section" class="form-label">Receiver Section</label>
+                <select class="form-select" id="receiver_section" name="receiver_section" required>
+                    <option value="">Select Section</option>
+                    {% for section in sections %}
+                    <option value="{{ section }}">{{ section }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            
+            <div class="mb-3">
+                <label for="reason" class="form-label">Reason</label>
+                <textarea class="form-control" id="reason" name="reason" rows="3" required></textarea>
+            </div>
+            
+            <div class="mb-3">
+                <label for="date" class="form-label">Date</label>
+                <input type="date" class="form-control" id="date" name="date" value="{{ current_date }}" required>
+            </div>
+            
+            <div class="mb-3">
+                <label for="issued_by" class="form-label">Issued By</label>
+                <input type="text" class="form-control" id="issued_by" name="issued_by" required>
+            </div>
+            
+            <div class="mb-3">
+                <label for="received_by" class="form-label">Received By</label>
+                <input type="text" class="form-control" id="received_by" name="received_by" required>
+            </div>
+        </div>
+    </div>
+    
+    <div class="mt-3">
+        <button type="submit" class="btn btn-primary">Add Outward Entry</button>
+        <a href="/material_outward" class="btn btn-secondary">Cancel</a>
+    </div>
+</form>
+
+<script>
+// Material search functionality
+document.getElementById('material_search').addEventListener('input', function() {
+    const query = this.value.trim();
+    const resultsContainer = document.getElementById('material_search_results');
+    
+    console.log("Searching for:", query); // Debug logging
+    
+    if (query.length < 2) {
+        resultsContainer.style.display = 'none';
+        return;
+    }
+    
+    fetch(`/material_outward/api/search_materials?q=${encodeURIComponent(query)}`)
+        .then(response => {
+            console.log("Response status:", response.status); // Debug logging
+            if (!response.ok) {
+                throw new Error(`HTTP error! status: ${response.status}`);
+            }
+            return response.json();
+        })
+        .then(data => {
+            console.log("Received data:", data); // Debug logging
+            const materials = data.materials;
+            resultsContainer.innerHTML = '';
+            
+            if (!materials || materials.length === 0) {
+                resultsContainer.style.display = 'none';
+                console.log("No materials found"); // Debug logging
+                return;
+            }
+            
+            console.log(`Found ${materials.length} materials`); // Debug logging
+            
+            materials.forEach(material => {
+                const item = document.createElement('a');
+                item.className = 'list-group-item list-group-item-action';
+                item.href = '#';
+                
+                // Handle cases where fields might be null
+                const baseName = material.base_name || 'Unnamed Material';
+                const spec = material.defined_name_with_spec || 'No specification';
+                
+                item.innerHTML = `<strong>${baseName}</strong> - ${spec}`;
+                
+                item.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    document.getElementById('material_id').value = material.id;
+                    document.getElementById('material_name').value = material.base_name; // Set material name
+                    document.getElementById('specification').value = material.defined_name_with_spec; // Set specification
+                    document.getElementById('current_stock').value = material.current_stock;
+                    document.getElementById('unit').value = material.units;
+                    document.getElementById('quantity').max = material.current_stock;
+                    document.getElementById('material_search').value = `${material.base_name} - ${material.defined_name_with_spec}`;
+                    resultsContainer.style.display = 'none';
+                });
+                
+                resultsContainer.appendChild(item);
+            });
+            
+            resultsContainer.style.display = 'block';
+        })
+        .catch(error => {
+            console.error('Error searching materials:', error);
+            resultsContainer.style.display = 'none';
+        });
+});
+
+// Hide search results when clicking outside
+document.addEventListener('click', function(e) {
+    if (!e.target.closest('#material_search') && !e.target.closest('#material_search_results')) {
+        document.getElementById('material_search_results').style.display = 'none';
+    }
+});
+</script>
+{% endblock %}

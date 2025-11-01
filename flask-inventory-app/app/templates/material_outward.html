@@ -1,0 +1,75 @@
+{% extends "base.html" %}
+
+{% block title %}Material Outward{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2>Material Outward</h2>
+    <a href="/material_outward/add" class="btn btn-primary">Add Material Outward</a>
+</div>
+
+{% if outward_entries %}
+<div class="table-responsive">
+    <table class="table table-striped table-hover">
+        <thead class="table-dark">
+            <tr>
+                <th>ID</th>
+                <th>Type</th>
+                <th>Date</th>
+                <th>Item</th>
+                <th>Quantity</th>
+                <th>Receiver Section</th>
+                <th>Reason</th>
+                <th>Issued By</th>
+                <th>Status</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for entry in outward_entries %}
+            <tr>
+                <td>{{ entry.id }}</td>
+                <td>
+                    <span class="badge bg-{% if entry.outward_type == 'material' %}primary{% else %}info{% endif %}">
+                        {{ entry.outward_type|title }}
+                    </span>
+                    {% if entry.outward_type == 'product' %}
+                    <br><small>Qty: {{ entry.product_quantity }}</small>
+                    {% endif %}
+                </td>
+                <td>{{ entry.date.strftime('%Y-%m-%d') if entry.date else '' }}</td>
+                <td>{{ entry.material_name }}</td>
+                <td>
+                    {{ entry.quantity }}
+                    {% if entry.outward_type == 'product' and entry.pending_outward_materials %}
+                    <br><small class="text-warning">Pending: {{ entry.pending_outward_materials|sum(attribute='pending_quantity') }}</small>
+                    {% endif %}
+                </td>
+                <td>{{ entry.receiver_section }}</td>
+                <td>{{ entry.reason|truncate(30) }}</td>
+                <td>{{ entry.issued_by }}</td>
+                <td>
+                    <span class="badge bg-{% if entry.status == 'issued' %}success{% elif entry.status == 'partial' %}warning{% else %}secondary{% endif %}">
+                        {{ entry.status|title }}
+                    </span>
+                </td>
+                <td>
+                    <div class="btn-group" role="group">
+                        <a href="/material_outward/{{ entry.id }}" class="btn btn-sm btn-outline-info">View</a>
+                        <a href="/material_outward/edit/{{ entry.id }}" class="btn btn-sm btn-outline-primary">Edit</a>
+                        <form action="/material_outward/delete/{{ entry.id }}" method="post" class="d-inline">
+                            <button type="submit" class="btn btn-sm btn-outline-danger" onclick="return confirm('Are you sure you want to delete this outward entry?')">Delete</button>
+                        </form>
+                    </div>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% else %}
+<div class="alert alert-info">
+    No material outward entries found.
+</div>
+{% endif %}
+{% endblock %}

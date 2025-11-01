@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container mt-4">
+    <h2>Add Material to {{ section_name }} Inventory</h2>
+    
+    {% if error %}
+    <div class="alert alert-danger">{{ error }}</div>
+    {% endif %}
+    
+    <form method="post">
+        <div class="form-group mb-3">
+            <label for="material_id" class="form-label">Material</label>
+            <select class="form-control" id="material_id" name="material_id" required>
+                <option value="">Select Material</option>
+                {% for material in materials %}
+                <option value="{{ material.id }}">{{ material.base_name }} - {{ material.defined_name_with_spec }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        
+        <div class="form-group mb-3">
+            <label for="quantity" class="form-label">Quantity</label>
+            <input type="number" step="0.001" class="form-control" id="quantity" name="quantity" required>
+        </div>
+        
+        <div class="form-group mb-3">
+            <label for="notes" class="form-label">Notes</label>
+            <textarea class="form-control" id="notes" name="notes" rows="3"></textarea>
+        </div>
+        
+        <div class="form-group mb-3">
+            <label for="performed_by" class="form-label">Performed By</label>
+            <input type="text" class="form-control" id="performed_by" name="performed_by" value="System">
+        </div>
+        
+        <button type="submit" class="btn btn-primary">Add to Inventory</button>
+        <a href="/section_inventory/{{ section_name }}" class="btn btn-secondary">Cancel</a>
+    </form>
+</div>
+{% endblock %}

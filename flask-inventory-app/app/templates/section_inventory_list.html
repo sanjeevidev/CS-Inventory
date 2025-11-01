@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+
+{% block title %}Section Inventory{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2>Section Inventory Overview</h2>
+</div>
+
+<div class="row">
+    {% for section in section_inventories %}
+    <div class="col-md-4 mb-4">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0">{{ section.name }}</h5>
+            </div>
+            <div class="card-body">
+                <div class="row text-center">
+                    <div class="col-6">
+                        <div class="mb-3">
+                            <h3 class="text-primary">{{ section.total_items }}</h3>
+                            <small class="text-muted">Total Items</small>
+                        </div>
+                    </div>
+                    <div class="col-6">
+                        <div class="mb-3">
+                            <h3 class="text-warning">{{ section.low_stock_items }}</h3>
+                            <small class="text-muted">Low Stock</small>
+                        </div>
+                    </div>
+                </div>
+                <div class="mt-2">
+                    <strong>Total Value:</strong> ₹{{ "%.2f"|format(section.total_value) }}
+                </div>
+            </div>
+            <div class="card-footer">
+                <a href="/section_inventory/{{ section.name }}" class="btn btn-primary btn-sm">View Inventory</a>
+                <a href="/section_inventory/{{ section.name }}/add" class="btn btn-outline-primary btn-sm">Add Item</a>
+            </div>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+
+{% if not section_inventories %}
+<div class="alert alert-info">
+    No section inventory data found. Material outward entries will automatically create section inventory records.
+</div>
+{% endif %}
+{% endblock %}

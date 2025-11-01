@@ -1,0 +1,70 @@
+{% extends "base_dashboard.html" %}
+
+{% block title %}Dealers - StockPilot{% endblock %}
+{% block page_title %}Dealers{% endblock %}
+{% block page_subtitle %}Manage your dealers{% endblock %}
+
+{% block extra_css %}
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined" rel="stylesheet">
+{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1 class="page-title">Dealers</h1>
+    <div class="action-buttons">
+        <a href="/dealers/add" class="btn btn-success">
+            <span class="material-symbols-outlined">add</span>
+            Add Dealer
+        </a>
+        <a href="/dealers/export" class="btn btn-info">
+            <span class="material-symbols-outlined">file_download</span>
+            Export
+        </a>
+    </div>
+</div>
+
+<!-- Search Bar -->
+<div class="search-container">
+    <span class="material-symbols-outlined">search</span>
+    <form method="GET" action="/dealers" class="d-inline w-100">
+        <input class="form-control search-input" type="search" 
+               placeholder="Search dealers by name, address, or materials..." 
+               name="q" value="{{ search_query }}">
+    </form>
+</div>
+ 
+<!-- Dealers Table -->
+<div class="table-responsive">
+    <table class="table">
+        <thead>
+            <tr>
+                <th>Name</th>
+                <th>City</th>
+                <th>Mobile</th>
+                <th>Email</th>
+                <th>GST No</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for dealer in dealers %}
+            <tr>
+                <td>{{dealer.name}}</td>
+                <td>{{ dealer.city }}</td>
+                <td>{{ dealer.mobile }}</td>
+                <td>{{ dealer.email }}</td>
+                <td>{{ dealer.gst_no }}</td>
+                <td>
+                    <a href="/dealers/details/{{ dealer.id }}" class="btn btn-info btn-sm">View Details</a>
+                </td>
+            </tr>
+            {% else %}
+            <tr>
+                <td colspan="5" class="text-center">No dealers found.</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}CS - Inventory Management{% endblock %}</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined" rel="stylesheet">
+    <link href="/static/css/style.css" rel="stylesheet">
+    {% block extra_css %}{% endblock %}
+</head>
+<body class="dashboard-body">
+    <div class="dashboard-container">
+        <!-- Sidebar -->
+        <aside class="dashboard-sidebar">
+            <div class="sidebar-header">
+                <span class="material-symbols-outlined text-primary;color:#dc2626">inventory_2</span>
+                <h1 class="sidebar-title">CS INVENTORY</h1>
+            </div>
+            <nav class="sidebar-nav">
+                <a class="nav-item {% if active_page == 'dashboard' %}active{% endif %}" href="/" data-tooltip="Dashboard">
+                    <span class="material-symbols-outlined">dashboard</span>
+                    <span>Dashboard</span>
+                </a>
+                <a class="nav-item {% if active_page == 'dealers' %}active{% endif %}" href="/dealers" data-tooltip="Dealers">
+                    <span class="material-symbols-outlined">group</span>
+                    <span>Dealers</span>
+                </a>
+                <a class="nav-item {% if active_page == 'products' %}active{% endif %}" href="/products" data-tooltip="Products">
+                    <span class="material-symbols-outlined">category</span>
+                    <span>Products</span>
+                </a>
+                <a class="nav-item {% if active_page == 'purchase_orders' %}active{% endif %}" href="/purchase_orders" data-tooltip="Purchase Orders">
+                    <span class="material-symbols-outlined">receipt_long</span>
+                    <span>Purchase Orders</span>
+                </a>
+                <a class="nav-item {% if active_page == 'storage' %}active{% endif %}" href="/storage" data-tooltip="Stock">
+                    <span class="material-symbols-outlined">inventory</span>
+                    <span>Stock</span>
+                </a>
+                <a class="nav-item {% if active_page == 'material_inward' %}active{% endif %}" href="/material_inward" data-tooltip="Material Inward">
+                    <span class="material-symbols-outlined">input</span>
+                    <span>Material Inward</span>
+                </a>
+                <a class="nav-item {% if active_page == 'material_outward' %}active{% endif %}" href="/material_outward" data-tooltip="Material Outward">
+                    <span class="material-symbols-outlined">output</span>
+                    <span>Material Outward</span>
+                </a>
+                <a class="nav-item {% if active_page == 'sections' %}active{% endif %}" href="/sections" data-tooltip="Sections">
+                    <span class="material-symbols-outlined">view_quilt</span>
+                    <span>Sections</span>
+                </a>
+                <a class="nav-item {% if active_page == 'consignees' %}active{% endif %}" href="/consignees" data-tooltip="Consignees">
+                    <span class="material-symbols-outlined">person</span>
+                    <span>Consignees</span>
+                </a>
+                <a class="nav-item {% if active_page == 'company_branch' %}active{% endif %}" href="/company_branches" data-tooltip="Company Branches">
+                    <span class="material-symbols-outlined">business</span>
+                    <span>Company Branches</span>
+                </a>
+            </nav>
+        </aside>
+
+        <!-- Main Content -->
+        <div class="dashboard-main">
+            <!-- Header -->
+            <header class="dashboard-header">
+                <div class="header-content">
+                    <h2 class="header-title">{% block page_title %}{{ page_title }}{% endblock %}</h2>
+                    <p class="header-subtitle">{% block page_subtitle %}{{ page_subtitle }}{% endblock %}</p>
+                </div>
+                <div class="header-actions">
+                    <button class="header-btn notification-btn">
+                        <span class="material-symbols-outlined">notifications</span>
+                        <span class="notification-dot"></span>
+                    </button>
+                    <div class="user-profile">
+                        <img class="user-avatar" src="https://lh3.googleusercontent.com/aida-public/AB6AXuA9dfpJpMicegfomTx7nVt9ncLAwDceJ3r32vmVGN12Xam7zX9WuW0H830Qun2VsNJrw_5guKuMUJLGQuLk50Xsl_ZfKGM3w-J6y7xuO9H9YP9PPDw9M9T7FtyJwkA7PTjTIuw8Yz1o6oSmToS_ujazDGACRMQDrLlNLbcobWbb5B2fujso1RpDKAUxuNrt9bTB5ZBr1u60zi21XdrqVJH_DsuZ5DKOApkbkMqtFkJOqnnkCpU82JsbiH84gKW8SxgplqoI6KgK4A0" alt="Admin avatar">
+                        <div class="user-info">
+                            <p class="user-name">Admin</p>
+                            <p class="user-email">admin@stockpilot.com</p>
+                        </div>
+                    </div>
+                </div>
+            </header>
+
+            <!-- Main Content -->
+            <main class="dashboard-content">
+                {% block content %}{% endblock %}
+            </main>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="/static/js/main.js"></script>
+    {% block extra_js %}{% endblock %}
+</body>
+</html>

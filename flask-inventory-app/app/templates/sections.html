@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+
+{% block title %}Sections{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2>Sections</h2>
+    <a href="/sections/add" class="btn btn-primary">Add Section</a>
+</div>
+
+{% if sections %}
+<div class="table-responsive">
+    <table class="table table-striped table-hover">
+        <thead class="table-dark">
+            <tr>
+                <th>ID</th>
+                <th>Section Name</th>
+                <th>Products They Create</th>
+                <th>Inventory Details</th>
+                <th>Development Status</th>
+                <th>Created At</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for section in sections %}
+            <tr>
+                <td>{{ section.id }}</td>
+                <td>{{ section.section_name }}</td>
+                <td>{{ section.products_they_create|truncate(50) if section.products_they_create else 'N/A' }}</td>
+                <td>{{ section.inventory_details|truncate(50) if section.inventory_details else 'N/A' }}</td>
+                <td>{{ section.product_development_status if section.product_development_status else 'N/A' }}</td>
+                <td>{{ section.created_at.strftime('%Y-%m-%d') if section.created_at else '' }}</td>
+                <td>
+                    <div class="btn-group" role="group">
+                        <a href="/sections/edit/{{ section.id }}" class="btn btn-sm btn-outline-primary">Edit</a>
+                        <form action="/sections/delete/{{ section.id }}" method="post" class="d-inline">
+                            <button type="submit" class="btn btn-sm btn-outline-danger" onclick="return confirm('Are you sure you want to delete this section?')">Delete</button>
+                        </form>
+                            <a href="/sections/{{ section.id }}" class="btn btn-sm btn-outline-info">Details</a>
+                    </div>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% else %}
+<div class="alert alert-info">
+    No sections found.
+</div>
+{% endif %}
+{% endblock %}

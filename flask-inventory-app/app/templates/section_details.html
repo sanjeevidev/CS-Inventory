@@ -1,0 +1,70 @@
+{% extends "base.html" %}
+
+{% block title %}Section Details - Inventory Management System{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h2>Section Details</h2>
+        <div>
+            <a href="/sections/edit/{{ section.id }}" class="btn btn-warning me-2">Edit</a>
+            <form method="post" action="/sections/delete/{{ section.id }}" class="d-inline"
+                  onsubmit="return confirm('Are you sure you want to delete this section?');">
+                <button type="submit" class="btn btn-danger">Delete</button>
+            </form>
+            <a href="/sections" class="btn btn-secondary">Back</a>
+        </div>
+    </div>
+
+    <!-- Section Info -->
+    <div class="card mb-4">
+        <div class="card-header bg-primary text-white">
+            <h5 class="mb-0">Section Information</h5>
+        </div>
+        <div class="card-body">
+            <p><strong>Name:</strong> {{ section.section_name }}</p>
+            <p><strong>Products They Create:</strong> {{ section.products_they_create or "N/A" }}</p>
+            <p><strong>Inventory Details:</strong> {{ section.inventory_details or "N/A" }}</p>
+            <p><strong>Development Status:</strong> {{ section.product_development_status or "N/A" }}</p>
+            <p><strong>Created At:</strong> {{ section.created_at.strftime('%Y-%m-%d') if section.created_at else "N/A" }}</p>
+        </div>
+    </div>
+
+    <!-- Associated Products -->
+    <div class="card mb-4">
+        <div class="card-header bg-success text-white">
+            <h5 class="mb-0">Products in this Section</h5>
+        </div>
+        <div class="card-body">
+            {% if products %}
+            <div class="table-responsive">
+                <table class="table table-striped">
+                    <thead>
+                        <tr>
+                            <th>Product ID</th>
+                            <th>Product Name</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for product in products %}
+                        <tr>
+                            <td>{{ product.id }}</td>
+                            <td>{{ product.product_name }}</td>
+                            <td>
+                                <!-- <a href="/products/{{ product.id }}" class="btn btn-sm btn-outline-info">View</a> -->
+                                <a href="/products/details/{{ product.id }}" class="btn btn-sm btn-outline-info">View</a>
+                                <a href="/products/edit/{{ product.id }}" class="btn btn-sm btn-outline-primary">Edit</a>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+            <p class="text-muted">No products are linked to this section.</p>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+
+{% block title %}Add Section{% endblock %}
+
+{% block content %}
+<h2 class="mb-4">Add Section</h2>
+
+{% if error %}
+<div class="alert alert-danger">{{ error }}</div>
+{% endif %}
+
+<form method="post" action="/sections/add">
+    <div class="row">
+        <div class="col-md-6">
+            <div class="mb-3">
+                <label for="section_name" class="form-label">Section Name *</label>
+                <input type="text" class="form-control" id="section_name" name="section_name" value="{{ form_data.section_name if form_data }}" required>
+            </div>
+            
+            <div class="mb-3">
+                <label for="product_development_status" class="form-label">Product Development Status</label>
+                <select class="form-select" id="product_development_status" name="product_development_status">
+                    <option value="">Select Status</option>
+                    <option value="Planning" {% if form_data and form_data.product_development_status == 'Planning' %}selected{% endif %}>Planning</option>
+                    <option value="Development" {% if form_data and form_data.product_development_status == 'Development' %}selected{% endif %}>Development</option>
+                    <option value="Testing" {% if form_data and form_data.product_development_status == 'Testing' %}selected{% endif %}>Testing</option>
+                    <option value="Production" {% if form_data and form_data.product_development_status == 'Production' %}selected{% endif %}>Production</option>
+                    <option value="Completed" {% if form_data and form_data.product_development_status == 'Completed' %}selected{% endif %}>Completed</option>
+                </select>
+            </div>
+        </div>
+        
+        <div class="col-md-6">
+            <div class="mb-3">
+                <label for="products_they_create" class="form-label">Products They Create</label>
+                <textarea class="form-control" id="products_they_create" name="products_they_create" rows="3">{% if form_data %}{{ form_data.products_they_create }}{% endif %}</textarea>
+                <div class="form-text">List the products created by this section, separated by commas.</div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="mb-3">
+        <label for="inventory_details" class="form-label">Inventory Details</label>
+        <textarea class="form-control" id="inventory_details" name="inventory_details" rows="4">{% if form_data %}{{ form_data.inventory_details }}{% endif %}</textarea>
+        <div class="form-text">Details about the inventory managed by this section.</div>
+    </div>
+    
+    <div class="mt-3">
+        <button type="submit" class="btn btn-primary">Add Section</button>
+        <a href="/sections" class="btn btn-secondary">Cancel</a>
+    </div>
+</form>
+{% endblock %}

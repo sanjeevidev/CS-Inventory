@@ -1,0 +1,235 @@
+{% extends "base.html" %}
+
+{% block title %}Material Outward Details{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2>Material Outward Details</h2>
+    <div>
+        <a href="/material_outward/edit/{{ outward.id }}" class="btn btn-primary">Edit</a>
+        <a href="/material_outward" class="btn btn-secondary">Back to List</a>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-6">
+        <div class="card mb-4">
+            <div class="card-header">
+                <h5 class="mb-0">Basic Information</h5>
+            </div>
+            <div class="card-body">
+                <table class="table table-borderless">
+                    <tr>
+                        <th width="30%">Outward ID:</th>
+                        <td>{{ outward.id }}</td>
+                    </tr>
+                    <tr>
+                        <th>Type:</th>
+                        <td>
+                            <span class="badge bg-{% if outward.outward_type == 'material' %}primary{% else %}info{% endif %}">
+                                {{ outward.outward_type|title }}
+                            </span>
+                        </td>
+                    </tr>
+                    <tr>
+                        <th>Date:</th>
+                        <td>{{ outward.date.strftime('%Y-%m-%d') if outward.date else 'N/A' }}</td>
+                    </tr>
+                    <tr>
+                        <th>Status:</th>
+                        <td>
+                            <span class="badge bg-{% if outward.status == 'issued' %}success{% elif outward.status == 'partial' %}warning{% else %}secondary{% endif %}">
+                                {{ outward.status|title }}
+                            </span>
+                        </td>
+                    </tr>
+                </table>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-6">
+        <div class="card mb-4">
+            <div class="card-header">
+                <h5 class="mb-0">Outward Details</h5>
+            </div>
+            <div class="card-body">
+                <table class="table table-borderless">
+                    <tr>
+                        <th width="30%">Receiver Section:</th>
+                        <td>{{ outward.receiver_section }}</td>
+                    </tr>
+                    <tr>
+                        <th>Reason:</th>
+                        <td>{{ outward.reason }}</td>
+                    </tr>
+                    <tr>
+                        <th>Issued By:</th>
+                        <td>{{ outward.issued_by }}</td>
+                    </tr>
+                    <tr>
+                        <th>Received By:</th>
+                        <td>{{ outward.received_by }}</td>
+                    </tr>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% if outward.outward_type == 'material' %}
+<!-- Material Outward Details -->
+<div class="card mb-4">
+    <div class="card-header">
+        <h5 class="mb-0">Material Details</h5>
+    </div>
+    <div class="card-body">
+        <table class="table table-striped">
+            <thead>
+                <tr>
+                    <th>Material Name</th>
+                    <th>Specification</th>
+                    <th>Quantity</th>
+                    <th>Unit</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td>{{ outward.material_name }}</td>
+                    <td>{{ outward.specification }}</td>
+                    <td>{{ outward.quantity }}</td>
+                    <td>{{ outward.material.units if outward.material else 'N/A' }}</td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+
+{% elif outward.outward_type == 'product' %}
+<!-- Product Outward Details -->
+<div class="card mb-4">
+    <div class="card-header">
+        <h5 class="mb-0">Product Details</h5>
+    </div>
+    <div class="card-body">
+        <table class="table table-borderless">
+            <tr>
+                <th width="20%">Product Name:</th>
+                <td>{{ outward.material_name }}</td>
+            </tr>
+            <tr>
+                <th>Product Quantity:</th>
+                <td>{{ outward.product_quantity }}</td>
+            </tr>
+            <tr>
+                <th>Total Issued Quantity:</th>
+                <td>{{ outward.quantity }}</td>
+            </tr>
+            <tr>
+                <th>Description:</th>
+                <td>{{ outward.specification }}</td>
+            </tr>
+        </table>
+    </div>
+</div>
+
+<!-- Required Materials -->
+<div class="card mb-4">
+    <div class="card-header">
+        <h5 class="mb-0">Required Materials</h5>
+    </div>
+    <div class="card-body">
+        <div class="table-responsive">
+            <table class="table table-striped">
+                <thead>
+                    <tr>
+                        <th>Material</th>
+                        <th>Specification</th>
+                        <th>Qty per Product</th>
+                        <th>Total Required</th>
+                        <th>Issued Qty</th>
+                        <th>Pending Qty</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for pm in product_materials %}
+                    {% set pending_material = outward.pending_outward_materials|selectattr("material_id", "equalto", pm.storage_id)|first %}
+                    <tr>
+                        <td>{{ pm.storage.base_name }}</td>
+                        <td>{{ pm.storage.defined_name_with_spec }}</td>
+                        <td>{{ pm.quantity_needed }} {{ pm.storage.units }}</td>
+                        <td>{{ pm.quantity_needed * outward.product_quantity }} {{ pm.storage.units }}</td>
+                        <td>
+                            {% if pending_material %}
+                                {{ pending_material.issued_quantity }}
+                            {% else %}
+                                {{ pm.quantity_needed * outward.product_quantity }}
+                            {% endif %}
+                        </td>
+                        <td>
+                            {% if pending_material %}
+                                {{ pending_material.pending_quantity }}
+                            {% else %}
+                                0
+                            {% endif %}
+                        </td>
+                        <td>
+                            {% if pending_material %}
+                                <span class="badge bg-{% if pending_material.status == 'pending' %}danger{% else %}warning{% endif %}">
+                                    {{ pending_material.status|title }}
+                                </span>
+                            {% else %}
+                                <span class="badge bg-success">Completed</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<!-- Pending Materials -->
+{% if outward.pending_outward_materials %}
+<div class="card mb-4">
+    <div class="card-header">
+        <h5 class="mb-0">Pending Materials</h5>
+    </div>
+    <div class="card-body">
+        <div class="table-responsive">
+            <table class="table table-striped">
+                <thead>
+                    <tr>
+                        <th>Material</th>
+                        <th>Required Qty</th>
+                        <th>Available Qty</th>
+                        <th>Issued Qty</th>
+                        <th>Pending Qty</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for pending in outward.pending_outward_materials %}
+                    <tr>
+                        <td>{{ pending.material_name }}</td>
+                        <td>{{ pending.required_quantity }}</td>
+                        <td>{{ pending.available_quantity }}</td>
+                        <td>{{ pending.issued_quantity }}</td>
+                        <td>{{ pending.pending_quantity }}</td>
+                        <td>
+                            <span class="badge bg-{% if pending.status == 'pending' %}danger{% else %}warning{% endif %}">
+                                {{ pending.status|title }}
+                            </span>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endif %}
+{% endif %}
+{% endblock %}

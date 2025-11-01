@@ -1,0 +1,194 @@
+{% extends "base.html" %}
+
+{% block title %}Edit Material Outward{% endblock %}
+
+{% block content %}
+<h2 class="mb-4">Edit Material Outward</h2>
+
+{% if error %}
+<div class="alert alert-danger">{{ error }}</div>
+{% endif %}
+
+<form method="post" action="/material_outward/edit/{{ outward.id }}">
+    <div class="card mb-4">
+        <div class="card-header">
+            <h5 class="mb-0">Basic Information</h5>
+        </div>
+        <div class="card-body">
+            <div class="row">
+                <div class="col-md-6">
+                    <div class="mb-3">
+                        <label class="form-label">Outward Type</label>
+                        <div>
+                            <span class="badge bg-{% if outward.outward_type == 'material' %}primary{% else %}info{% endif %}">
+                                {{ outward.outward_type|title }}
+                            </span>
+                        </div>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label class="form-label">Item</label>
+                        <div>{{ outward.material_name }}</div>
+                    </div>
+                </div>
+                
+                <div class="col-md-6">
+                    <div class="mb-3">
+                        <label for="status" class="form-label">Status</label>
+                        <select class="form-select" id="status" name="status" required>
+                            <option value="issued" {% if outward.status == 'issued' %}selected{% endif %}>Issued</option>
+                            <option value="partial" {% if outward.status == 'partial' %}selected{% endif %}>Partial</option>
+                            <option value="completed" {% if outward.status == 'completed' %}selected{% endif %}>Completed</option>
+                        </select>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="date" class="form-label">Date</label>
+                        <input type="date" class="form-control" id="date" name="date" value="{{ outward.date.strftime('%Y-%m-%d') if outward.date else '' }}" required>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    {% if outward.outward_type == 'material' %}
+    <!-- Material Outward Edit -->
+    <div class="card mb-4">
+        <div class="card-header">
+            <h5 class="mb-0">Material Details</h5>
+        </div>
+        <div class="card-body">
+            <div class="row">
+                <div class="col-md-6">
+                    <div class="mb-3">
+                        <label for="quantity" class="form-label">Quantity</label>
+                        <input type="number" class="form-control" id="quantity" name="quantity" value="{{ outward.quantity }}" min="1" required>
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="mb-3">
+                        <label class="form-label">Current Stock</label>
+                        <div>{{ outward.material.current_stock if outward.material else 0 }} {{ outward.material.units if outward.material else '' }}</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    {% elif outward.outward_type == 'product' %}
+    <!-- Product Outward Edit -->
+    <div class="card mb-4">
+        <div class="card-header">
+            <h5 class="mb-0">Product Details</h5>
+        </div>
+        <div class="card-body">
+            <div class="row">
+                <div class="col-md-6">
+                    <div class="mb-3">
+                        <label class="form-label">Product Quantity</label>
+                        <div>{{ outward.product_quantity }}</div>
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="mb-3">
+                        <label class="form-label">Total Issued Quantity</label>
+                        <div>{{ outward.quantity }}</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Pending Materials Resolution -->
+    {% if outward.pending_outward_materials %}
+    <div class="card mb-4">
+        <div class="card-header">
+            <h5 class="mb-0">Resolve Pending Materials</h5>
+        </div>
+        <div class="card-body">
+            <div class="table-responsive">
+                <table class="table table-striped">
+                    <thead>
+                        <tr>
+                            <th>Material</th>
+                            <th>Required Qty</th>
+                            <th>Available Qty</th>
+                            <th>Issued Qty</th>
+                            <th>Pending Qty</th>
+                            <th>Resolve Qty</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for pending in outward.pending_outward_materials %}
+                        <tr>
+                            <td>{{ pending.material_name }}</td>
+                            <td>{{ pending.required_quantity }}</td>
+                            <td>{{ pending.material.current_stock if pending.material else pending.available_quantity }}</td>
+                            <td>{{ pending.issued_quantity }}</td>
+                            <td>{{ pending.pending_quantity }}</td>
+                            <td>
+                                {% if pending.pending_quantity > 0 %}
+                                <div class="input-group">
+                                    <input type="number" class="form-control" name="resolve_quantity[{{ pending.id }}]" 
+                                           min="1" max="{{ pending.pending_quantity }}" value="0">
+                                    <input type="hidden" name="resolve_pending[]" value="{{ pending.id }}">
+                                </div>
+                                {% else %}
+                                <span class="badge bg-success">Resolved</span>
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+    {% endif %}
+
+    <!-- Common Details -->
+    <div class="card mb-4">
+        <div class="card-header">
+            <h5 class="mb-0">Outward Details</h5>
+        </div>
+        <div class="card-body">
+            <div class="row">
+                <div class="col-md-6">
+                    <div class="mb-3">
+                        <label for="receiver_section" class="form-label">Receiver Section</label>
+                        <select class="form-select" id="receiver_section" name="receiver_section" required>
+                            <option value="">Select Section</option>
+                            {% for section in sections %}
+                            <option value="{{ section }}" {% if section == outward.receiver_section %}selected{% endif %}>{{ section }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="reason" class="form-label">Reason</label>
+                        <textarea class="form-control" id="reason" name="reason" rows="3" required>{{ outward.reason }}</textarea>
+                    </div>
+                </div>
+                
+                <div class="col-md-6">
+                    <div class="mb-3">
+                        <label for="issued_by" class="form-label">Issued By</label>
+                        <input type="text" class="form-control" id="issued_by" name="issued_by" value="{{ outward.issued_by }}" required>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="received_by" class="form-label">Received By</label>
+                        <input type="text" class="form-control" id="received_by" name="received_by" value="{{ outward.received_by }}" required>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="mt-3">
+        <button type="submit" class="btn btn-primary">Update Outward Entry</button>
+        <a href="/material_outward" class="btn btn-secondary">Cancel</a>
+    </div>
+</form>
+{% endblock %}
